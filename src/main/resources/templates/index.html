@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 왼쪽 프로필 영역 (1/4) -->
+        <div class="profile-section">
+            <div class="profile-card">
+                <div class="profile-image-container">
+                    <img th:src="@{/images/profile-default.jpg}" alt="프로필 사진" class="profile-image">
+                    <button class="edit-btn" onclick="editProfile()">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+                <div class="profile-info">
+                    <h2 class="name" th:text="${profile != null ? profile.name : '이름을 설정하세요'}">이름을 설정하세요</h2>
+                    <p class="title" th:text="${profile != null ? profile.education : '학력을 설정하세요'}">학력을 설정하세요</p>
+                    <p class="description" th:text="${profile != null ? profile.introduction : '간략한 소개를 설정하세요'}">간략한 소개를 설정하세요</p>
+                    <div class="contact-info">
+                        <div class="contact-item" th:if="${profile != null and profile.email != null}">
+                            <i class="fas fa-envelope"></i>
+                            <span th:text="${profile.email}">이메일</span>
+                        </div>
+                        <div class="contact-item" th:if="${profile != null and profile.phone != null}">
+                            <i class="fas fa-phone"></i>
+                            <span th:text="${profile.phone}">전화번호</span>
+                        </div>
+                        <div class="contact-item" th:if="${profile != null and profile.github != null}">
+                            <i class="fab fa-github"></i>
+                            <a th:href="${profile.github}" target="_blank" th:text="${profile.github}">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 오른쪽 프로젝트 영역 (3/4) -->
+        <div class="projects-section">
+            <div class="section-header">
+                <h1>프로젝트</h1>
+                <button class="add-project-btn" onclick="addProject()">
+                    <i class="fas fa-plus"></i> 프로젝트 추가
+                </button>
+            </div>
+            <div class="projects-grid" id="projectsGrid">
+                <div class="project-card" th:each="project : ${projects}">
+                    <button class="edit-btn" th:onclick="'editProject(' + ${project.id} + ')'">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <div class="project-content">
+                        <h3 th:text="${project.title}">프로젝트 제목</h3>
+                        <p class="project-description" th:text="${project.content}">프로젝트 설명</p>
+                        <div class="project-period" th:if="${project.period != null}">
+                            <span class="period-tag" th:text="${project.period}">개발 기간</span>
+                        </div>
+                        <div class="project-links">
+                            <a th:href="${project.githubLink}" target="_blank" class="github-link" th:if="${project.githubLink != null}">
+                                <i class="fab fa-github"></i>
+                                GitHub
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 프로필 수정 모달 -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('profileModal')">&times;</span>
+            <h2>프로필 수정</h2>
+            <div id="profileError" class="error-message"></div>
+            <form id="profileForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="profileName">이름:</label>
+                    <input type="text" id="profileName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="profileEducation">학력:</label>
+                    <input type="text" id="profileEducation" name="education">
+                </div>
+                <div class="form-group">
+                    <label for="profileIntroduction">소개:</label>
+                    <textarea id="profileIntroduction" name="introduction" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="profileEmail">이메일:</label>
+                    <input type="email" id="profileEmail" name="email">
+                </div>
+                <div class="form-group">
+                    <label for="profilePhone">전화번호:</label>
+                    <input type="tel" id="profilePhone" name="phone">
+                </div>
+                <div class="form-group">
+                    <label for="profileGithub">GitHub:</label>
+                    <input type="url" id="profileGithub" name="github">
+                </div>
+                <div class="form-buttons">
+                    <button type="button" onclick="closeModal('profileModal')">취소</button>
+                    <button type="submit">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 프로젝트 수정/추가 모달 -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('projectModal')">&times;</span>
+            <h2 id="projectModalTitle">프로젝트 추가</h2>
+            <div id="projectError" class="error-message"></div>
+            <form id="projectForm" enctype="multipart/form-data">
+                <input type="hidden" id="projectId" name="id">
+                <div class="form-group">
+                    <label for="projectTitle">프로젝트 제목:</label>
+                    <input type="text" id="projectTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectContent">프로젝트 설명:</label>
+                    <textarea id="projectContent" name="content" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="projectPeriod">개발 기간:</label>
+                    <input type="text" id="projectPeriod" name="period" placeholder="예: 2024.01 ~ 2024.03">
+                </div>
+                <div class="form-group">
+                    <label for="projectGithubLink">GitHub URL:</label>
+                    <input type="url" id="projectGithubLink" name="githubLink">
+                </div>
+                <div class="form-buttons">
+                    <button type="button" onclick="closeModal('projectModal')">취소</button>
+                    <button type="submit">저장</button>
+                    <button type="button" id="deleteProjectBtn" onclick="deleteProject()" style="display: none;">삭제</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>
