@@ -38,6 +38,9 @@ public class Profile {
     @Column(name = "image_path", length = 255)
     private String imagePath;
 
+    @Column(name = "root_password", length = 20)
+    private String password;
+
     public Profile(String name, String education, String introduction,
                    String github, String email, String phone, String imagePath) {
         this.name = name;

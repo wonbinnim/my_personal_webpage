@@ -1,6 +1,8 @@
 // 전역 변수
 let currentProfile = null;
 let currentProjectId = null;
+// isAuthenticated 변수 제거 - 매번 인증받도록
+let authAction = null; // 인증 후 실행할 액션
 
 // 페이지 로드 시 초기화
 document.addEventListener('DOMContentLoaded', function() {
@@ -10,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 폼 이벤트 리스너 등록
     document.getElementById('profileForm').addEventListener('submit', saveProfile);
     document.getElementById('projectForm').addEventListener('submit', saveProject);
+    document.getElementById('passwordForm').addEventListener('submit', authenticatePassword);
     
     // 모달 외부 클릭 시 닫기
     window.addEventListener('click', function(event) {
@@ -55,19 +58,9 @@ function loadProfileFromDOM() {
 
 // 프로필 수정 모달 열기
 function editProfile() {
-    const modal = document.getElementById('profileModal');
-    
-    // 현재 프로필 정보를 폼에 채우기
-    if (currentProfile) {
-        document.getElementById('profileName').value = currentProfile.name !== '이름을 설정하세요' ? currentProfile.name : '';
-        document.getElementById('profileEducation').value = currentProfile.education !== '학력을 설정하세요' ? currentProfile.education : '';
-        document.getElementById('profileIntroduction').value = currentProfile.introduction !== '간략한 소개를 설정하세요' ? currentProfile.introduction : '';
-        document.getElementById('profileEmail').value = currentProfile.email || '';
-        document.getElementById('profilePhone').value = currentProfile.phone || '';
-        document.getElementById('profileGithub').value = currentProfile.github || '';
-    }
-    
-    modal.style.display = 'block';
+    // 매번 인증 요구
+    authAction = 'editProfile';
+    showPasswordModal();
 }
 
 // 프로필 저장
@@ -195,34 +188,16 @@ function updateProjectsDisplay(projects) {
 
 // 프로젝트 추가 모달 열기
 function addProject() {
-    currentProjectId = null;
-    document.getElementById('projectModalTitle').textContent = '프로젝트 추가';
-    document.getElementById('deleteProjectBtn').style.display = 'none';
-    document.getElementById('projectForm').reset();
-    document.getElementById('projectModal').style.display = 'block';
+    // 매번 인증 요구
+    authAction = 'addProject';
+    showPasswordModal();
 }
 
 // 프로젝트 수정 모달 열기
 function editProject(projectId) {
-    currentProjectId = projectId;
-    document.getElementById('projectModalTitle').textContent = '프로젝트 수정';
-    document.getElementById('deleteProjectBtn').style.display = 'block';
-    
-    fetch(`/api/projects/${projectId}`)
-        .then(response => response.json())
-        .then(project => {
-            document.getElementById('projectId').value = project.id;
-            document.getElementById('projectTitle').value = project.title;
-            document.getElementById('projectContent').value = project.content;
-            document.getElementById('projectPeriod').value = project.period || '';
-            document.getElementById('projectGithubLink').value = project.githubLink || '';
-            
-            document.getElementById('projectModal').style.display = 'block';
-        })
-        .catch(error => {
-            console.error('프로젝트 로드 실패:', error);
-            showToast('프로젝트 정보를 불러오는데 실패했습니다.', 'error');
-        });
+    // 매번 인증 요구
+    authAction = { type: 'editProject', projectId: projectId };
+    showPasswordModal();
 }
 
 // 프로젝트 저장
@@ -262,31 +237,46 @@ function saveProject(event) {
 function deleteProject() {
     if (!currentProjectId) return;
     
-    if (confirm('정말로 이 프로젝트를 삭제하시겠습니까?')) {
-        fetch(`/api/projects/delete/${currentProjectId}`, {
-            method: 'POST'
-        })
-        .then(response => {
-            if (response.ok) {
-                return response.json();
-            } else {
-                return response.json().then(error => Promise.reject(error));
-            }
-        })
-        .then(data => {
-            if (data.success) {
-                closeModal('projectModal');
-                showToast(data.message || '프로젝트가 성공적으로 삭제되었습니다.', 'success');
-                loadProjects();
-            } else {
-                showToast(data.message || '프로젝트 삭제에 실패했습니다.', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('프로젝트 삭제 실패:', error);
-            showToast('프로젝트 삭제 중 오류가 발생했습니다.', 'error');
-        });
-    }
+    // 커스텀 삭제 확인 모달 표시
+    document.getElementById('confirmDeleteModal').style.display = 'block';
+}
+
+// 삭제 확인 후 실제 삭제 실행
+function confirmDeleteProject() {
+    const deleteButton = document.getElementById('confirmDeleteBtn');
+    deleteButton.disabled = true;
+    deleteButton.textContent = '삭제 중...';
+    
+    fetch(`/api/projects/delete/${currentProjectId}`, {
+        method: 'POST'
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        } else {
+            return response.json().then(error => Promise.reject(error));
+        }
+    })
+    .then(data => {
+        if (data.success) {
+            closeModal('confirmDeleteModal');
+            closeModal('projectModal');
+            showToast(data.message || '프로젝트가 성공적으로 삭제되었습니다.', 'success');
+            loadProjects();
+        } else {
+            closeModal('confirmDeleteModal');
+            showToast(data.message || '프로젝트 삭제에 실패했습니다.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('프로젝트 삭제 실패:', error);
+        closeModal('confirmDeleteModal');
+        showToast('프로젝트 삭제 중 오류가 발생했습니다.', 'error');
+    })
+    .finally(() => {
+        deleteButton.disabled = false;
+        deleteButton.textContent = '삭제';
+    });
 }
 
 // 모달 닫기
@@ -330,6 +320,111 @@ function showToast(message, type = 'info') {
             }
         }, 300);
     }, 3000);
+}
+
+// 비밀번호 인증 모달 표시
+function showPasswordModal() {
+    document.getElementById('passwordModal').style.display = 'block';
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('passwordError').style.display = 'none';
+    document.getElementById('adminPassword').focus();
+}
+
+// 비밀번호 인증 처리
+function authenticatePassword(event) {
+    event.preventDefault();
+    
+    const password = document.getElementById('adminPassword').value;
+    const submitButton = event.target.querySelector('button[type="submit"]');
+    
+    submitButton.disabled = true;
+    submitButton.textContent = '확인 중...';
+    
+    fetch('/api/profile/auth', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `password=${encodeURIComponent(password)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeModal('passwordModal');
+            showToast('인증되었습니다.', 'success');
+            
+            // 인증 후 바로 액션 실행 (인증 상태 저장하지 않음)
+            executeAuthAction();
+        } else {
+            document.getElementById('passwordError').style.display = 'block';
+            document.getElementById('passwordError').textContent = '비밀번호가 올바르지 않습니다.';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminPassword').focus();
+        }
+    })
+    .catch(error => {
+        console.error('인증 실패:', error);
+        showToast('인증 중 오류가 발생했습니다.', 'error');
+    })
+    .finally(() => {
+        submitButton.disabled = false;
+        submitButton.textContent = '확인';
+    });
+}
+
+// 인증 후 액션 실행
+function executeAuthAction() {
+    if (!authAction) return;
+    
+    if (authAction === 'editProfile') {
+        // 프로필 수정 모달 열기
+        const modal = document.getElementById('profileModal');
+        
+        // 현재 프로필 정보를 폼에 채우기
+        if (currentProfile) {
+            document.getElementById('profileName').value = currentProfile.name !== '이름을 설정하세요' ? currentProfile.name : '';
+            document.getElementById('profileEducation').value = currentProfile.education !== '학력을 설정하세요' ? currentProfile.education : '';
+            document.getElementById('profileIntroduction').value = currentProfile.introduction !== '간략한 소개를 설정하세요' ? currentProfile.introduction : '';
+            document.getElementById('profileEmail').value = currentProfile.email || '';
+            document.getElementById('profilePhone').value = currentProfile.phone || '';
+            document.getElementById('profileGithub').value = currentProfile.github || '';
+        }
+        
+        modal.style.display = 'block';
+        
+    } else if (authAction === 'addProject') {
+        // 프로젝트 추가 모달 열기
+        currentProjectId = null;
+        document.getElementById('projectModalTitle').textContent = '프로젝트 추가';
+        document.getElementById('deleteProjectBtn').style.display = 'none';
+        document.getElementById('projectForm').reset();
+        document.getElementById('projectModal').style.display = 'block';
+        
+    } else if (authAction && authAction.type === 'editProject') {
+        // 프로젝트 수정 모달 열기
+        const projectId = authAction.projectId;
+        currentProjectId = projectId;
+        document.getElementById('projectModalTitle').textContent = '프로젝트 수정';
+        document.getElementById('deleteProjectBtn').style.display = 'block';
+        
+        fetch(`/api/projects/${projectId}`)
+            .then(response => response.json())
+            .then(project => {
+                document.getElementById('projectId').value = project.id;
+                document.getElementById('projectTitle').value = project.title;
+                document.getElementById('projectContent').value = project.content;
+                document.getElementById('projectPeriod').value = project.period || '';
+                document.getElementById('projectGithubLink').value = project.githubLink || '';
+                
+                document.getElementById('projectModal').style.display = 'block';
+            })
+            .catch(error => {
+                console.error('프로젝트 로드 실패:', error);
+                showToast('프로젝트 정보를 불러오는데 실패했습니다.', 'error');
+            });
+    }
+    
+    authAction = null;
 }
 
 // 페이지 로드 완료 후 프로젝트 목록 로드

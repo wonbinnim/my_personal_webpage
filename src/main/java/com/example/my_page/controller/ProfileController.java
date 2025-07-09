@@ -24,6 +24,17 @@ public class ProfileController {
     private ProfileService profileService;
 
 
+    @PostMapping("/auth")
+    public ResponseEntity<Map<String, Object>> authenticate(@RequestParam String password) {
+        String ps = profileService.getPassword();
+        if(ps.equals(password)) {
+            return ResponseEntity.ok(Map.of("success", true, "message", "인증 성공"));
+        }
+        else{
+            return ResponseEntity.badRequest().body(Map.of("success",false, "message","비밀번호가 다릅니다"));
+        }
+    }
+
     @PostMapping("/update")
     public ResponseEntity<Map<String, Object>> updateProfile(@Valid @ModelAttribute ProfileUpdateDto dto, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {

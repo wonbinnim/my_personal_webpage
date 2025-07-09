@@ -75,4 +75,13 @@ public class ProfileService {
 
         return fileName;  // 파일명만 반환
     }
+
+    public String getPassword() {
+        Optional<Profile> profile = profileRepository.findById(1);
+        if (profile.isPresent()) {
+            return profile.get().getPassword();
+        } else {
+            throw new RuntimeException("프로필 준비 중");
+        }
+    }
 }
