@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storage - 파일 저장소</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/storage.css}">
+</head>
+<body>
+<!-- Navigation -->
+<div th:replace="~{fragments/common :: navbar('/storage')}"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fas fa-cloud"></i> 웹 저장소</h1>
+    </div>
+
+    <!-- Storage Stats -->
+    <div class="storage-stats">
+        <div class="stat-card">
+            <i class="fas fa-file-alt stat-icon"></i>
+            <div class="stat-number" id="totalFiles">0</div>
+            <div class="stat-label">저장된 파일</div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-hdd stat-icon"></i>
+            <div class="stat-number" id="totalSize">0 MB</div>
+            <div class="stat-label">사용 용량</div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-download stat-icon"></i>
+            <div class="stat-number" id="totalDownloads">0</div>
+            <div class="stat-label">총 다운로드</div>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="upload-section">
+        <div id="uploadArea" class="upload-area">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <h3>파일을 여기에 드래그하거나 클릭하여 업로드</h3>
+            <p>모든 파일 형식 지원 | 최대 100MB</p>
+            <input type="file" id="fileInput" style="display: none;" multiple>
+        </div>
+
+        <div id="uploadForm" class="upload-form">
+            <div class="form-group">
+                <label for="fileTitle">파일 제목</label>
+                <input type="text" id="fileTitle" placeholder="파일의 제목을 입력하세요" required>
+            </div>
+            <div class="form-group">
+                <label for="selectedFileName">선택된 파일</label>
+                <input type="text" id="selectedFileName" readonly>
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="btn btn-secondary" onclick="cancelUpload()">
+                    <i class="fas fa-times"></i> 취소
+                </button>
+                <button type="button" class="btn btn-primary" onclick="confirmUpload()">
+                    <i class="fas fa-upload"></i> 업로드
+                </button>
+            </div>
+        </div>
+
+        <div id="uploadProgress" class="progress-container">
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div id="progressText" class="progress-text">0%</div>
+        </div>
+    </div>
+
+    <!-- Files Section -->
+    <div class="files-section">
+        <div class="files-header">
+            <h2 class="files-title">저장된 파일</h2>
+            <div class="files-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchFiles" placeholder="파일 검색...">
+                </div>
+                <div class="view-toggle">
+                    <button id="gridView" class="view-btn active">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button id="listView" class="view-btn">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+                <div class="bulk-actions">
+                    <!--<button id="selectAllBtn">
+                        <i class="fas fa-check-square"></i> 전체 선택
+                    </button>!-->
+                    <button id="deleteSelectedBtn">
+                        <i class="fas fa-trash"></i> 삭제
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="fileContainer" class="file-container grid-view">
+            <!-- 파일 아이템들이 동적으로 추가됩니다 -->
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-folder-open empty-icon"></i>
+            <h3>저장된 파일이 없습니다</h3>
+            <p>위의 업로드 영역을 통해 파일을 업로드해보세요</p>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div id="previewModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span id="modalFileName" class="modal-title">파일 미리보기</span>
+            <span id="closeModal" class="close">&times;</span>
+        </div>
+        <div id="modalBody" class="modal-body">
+            <!-- 파일 내용이 동적으로 로드됩니다 -->
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/storage.js}"></script>
+</body>
+</html>

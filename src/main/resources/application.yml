@@ -33,3 +33,5 @@ spring:
 app:
   upload:
     path: C:\uploads  # Windows 개발환경
+  storage:
+    path: C:\storage

@@ -49,13 +49,16 @@ public class HomeController {
         return "portfolio_about";
     }
 
-    @GetMapping("/blog")
-    public String blog() {
-        return "blog";
+    @GetMapping("/storage")
+    public String storage(Model model) {
+        try {
+            // navItems는 글로벌 컨트롤러 어드바이스에서 제공되거나
+            // 여기서 직접 추가해야 합니다
+            return "storage";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "storage";
+        }
     }
 
-    @GetMapping("/contact")
-    public String contact() {
-        return "contact";
-    }
 }
