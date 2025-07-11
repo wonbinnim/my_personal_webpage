@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Portfolio</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/portfolio.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
+    <!-- 네비게이션 바 -->
+    <div th:replace="~{fragments/common :: navbar('/')}"></div>
+
     <div class="container">
         <!-- 왼쪽 프로필 영역 (1/4) -->
         <div class="profile-section">
@@ -34,6 +37,12 @@
                         <div class="contact-item" th:if="${profile != null and profile.github != null}">
                             <i class="fab fa-github"></i>
                             <a th:href="${profile.github}" target="_blank" th:text="${profile.github}">GitHub</a>
+                        </div>
+                        <!-- About 페이지로 이동하는 + 버튼 -->
+                        <div class="about-btn-container">
+                            <button class="about-btn" onclick="goToAbout()" title="더 자세한 정보 보기">
+                                <i class="fas fa-plus"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -175,6 +184,6 @@
         </div>
     </div>
 
-    <script th:src="@{/js/script.js}"></script>
+    <script th:src="@{/js/portfolio.js}"></script>
 </body>
 </html>

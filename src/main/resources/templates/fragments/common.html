@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+</head>
+<body>
+    <!-- 네비게이션 바 fragment -->
+    <nav class="navbar" th:fragment="navbar(activePage)">
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li class="nav-item" th:each="navItem : ${navItems}">
+                    <a th:href="${navItem.barUrl}" 
+                       class="nav-link" 
+                       th:classappend="${activePage == navItem.barUrl} ? 'active' : ''"
+                       th:text="${navItem.barName}">메뉴</a>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

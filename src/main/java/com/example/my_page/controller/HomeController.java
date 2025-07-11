@@ -30,7 +30,7 @@ public class HomeController {
             model.addAttribute("profile", profile);
             model.addAttribute("projects", projects != null ? projects : List.of());
 
-            return "index";
+            return "portfolio";
         } catch (Exception e) {
             // 로그 출력
             e.printStackTrace();
@@ -39,9 +39,23 @@ public class HomeController {
             model.addAttribute("profile", null);
             model.addAttribute("projects", List.of());
             
-            return "index";
+            return "portfolio";
         }
     }
 
 
+    @GetMapping("/about")
+    public String about() {
+        return "portfolio_about";
+    }
+
+    @GetMapping("/blog")
+    public String blog() {
+        return "blog";
+    }
+
+    @GetMapping("/contact")
+    public String contact() {
+        return "contact";
+    }
 }

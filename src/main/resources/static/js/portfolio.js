@@ -4,22 +4,74 @@ let currentProjectId = null;
 // isAuthenticated 변수 제거 - 매번 인증받도록
 let authAction = null; // 인증 후 실행할 액션
 
-// 페이지 로드 시 초기화
-document.addEventListener('DOMContentLoaded', function() {
-    // 프로필 정보를 DOM에서 읽어와서 저장
-    loadProfileFromDOM();
+// 네비게이션 관련 함수
+function initNavigation() {
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-menu');
     
-    // 폼 이벤트 리스너 등록
-    document.getElementById('profileForm').addEventListener('submit', saveProfile);
-    document.getElementById('projectForm').addEventListener('submit', saveProject);
-    document.getElementById('passwordForm').addEventListener('submit', authenticatePassword);
+    if (hamburger && navMenu) {
+        hamburger.addEventListener('click', function() {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+    }
     
-    // 모달 외부 클릭 시 닫기
-    window.addEventListener('click', function(event) {
-        if (event.target.classList.contains('modal')) {
-            event.target.style.display = 'none';
+    // 현재 페이지에 맞는 네비게이션 활성화
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
         }
     });
+    
+    // 모바일에서 메뉴 클릭 시 메뉴 닫기
+    navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            if (hamburger && navMenu) {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            }
+        });
+    });
+}
+
+// About 페이지로 이동하는 함수
+function goToAbout() {
+    window.location.href = '/about';
+}
+
+// 페이지 로드 시 초기화
+document.addEventListener('DOMContentLoaded', function() {
+    // 네비게이션 초기화
+    initNavigation();
+    
+    // Contact 폼 초기화 (contact 페이지에만 있는 경우)
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', handleContactForm);
+    }
+    
+    // 기존 포트폴리오 관련 코드는 해당 페이지에서만 실행
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+        // 프로필 정보를 DOM에서 읽어와서 저장
+        loadProfileFromDOM();
+        
+        // 폼 이벤트 리스너 등록
+        profileForm.addEventListener('submit', saveProfile);
+        document.getElementById('projectForm').addEventListener('submit', saveProject);
+        document.getElementById('passwordForm').addEventListener('submit', authenticatePassword);
+        
+        // 모달 외부 클릭 시 닫기
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        });
+    }
 });
 
 // DOM에서 프로필 정보 읽어오기
@@ -425,6 +477,29 @@ function executeAuthAction() {
     }
     
     authAction = null;
+}
+
+// Contact 폼 처리 함수
+function handleContactForm(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    
+    // 폼 데이터 수집
+    const contactData = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        subject: formData.get('subject'),
+        message: formData.get('message')
+    };
+    
+    // 여기서 실제로는 서버로 데이터를 전송하거나 이메일 서비스를 연동할 수 있습니다
+    console.log('Contact form data:', contactData);
+    
+    // 임시로 성공 메시지 표시
+    alert('메시지가 성공적으로 전송되었습니다!');
+    form.reset();
 }
 
 // 페이지 로드 완료 후 프로젝트 목록 로드
