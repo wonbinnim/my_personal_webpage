@@ -28,6 +28,7 @@ public class ProfileController {
     public ResponseEntity<Map<String, Object>> authenticate(@RequestParam String password) {
         String ps = profileService.getPassword();
         if(ps.equals(password)) {
+         
             return ResponseEntity.ok(Map.of("success", true, "message", "인증 성공"));
         }
         else{

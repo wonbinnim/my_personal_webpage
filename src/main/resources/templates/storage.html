@@ -125,6 +125,38 @@
     </div>
 </div>
 
+<!-- 비밀번호 인증 모달 -->
+<div id="passwordModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('passwordModal')">&times;</span>
+        <h2>관리자 인증</h2>
+        <div id="passwordError" class="error-message"></div>
+        <form id="passwordForm">
+            <div class="form-group">
+                <label for="adminPassword">비밀번호:</label>
+                <input type="password" id="adminPassword" name="password" required placeholder="관리자 비밀번호를 입력하세요">
+            </div>
+            <div class="form-buttons">
+                <button type="button" onclick="closeModal('passwordModal')">취소</button>
+                <button type="submit">확인</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div id="confirmDeleteModal" class="modal">
+    <div class="modal-content">
+        <h2>파일 삭제</h2>
+        <p>정말로 이 파일을 삭제하시겠습니까?</p>
+        <p style="color: #e74c3c; font-size: 14px;">삭제된 파일은 복구할 수 없습니다.</p>
+        <div class="form-buttons">
+            <button type="button" onclick="closeModal('confirmDeleteModal')">취소</button>
+            <button type="button" id="confirmDeleteBtn" onclick="confirmDeleteProject()" style="background: #e74c3c;">삭제</button>
+        </div>
+    </div>
+</div>
+
 <script th:src="@{/js/storage.js}"></script>
 </body>
 </html>

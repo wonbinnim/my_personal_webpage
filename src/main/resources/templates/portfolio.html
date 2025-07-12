@@ -12,6 +12,11 @@
     <div th:replace="~{fragments/common :: navbar('/')}"></div>
 
     <div class="container">
+        <!-- 1. 비밀번호 오류 시 메시지를 표시할 부분 (container 최상단에 추가) -->
+        <div th:if="${storage_error}" class="toast toast-error show"
+            style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 1001;">
+            <p th:text="${storage_error}"></p>
+        </div>
         <!-- 왼쪽 프로필 영역 (1/4) -->
         <div class="profile-section">
             <div class="profile-card">
@@ -181,6 +186,24 @@
                 <button type="button" onclick="closeModal('confirmDeleteModal')">취소</button>
                 <button type="button" id="confirmDeleteBtn" onclick="confirmDeleteProject()" style="background: #e74c3c;">삭제</button>
             </div>
+        </div>
+    </div>
+    <!-- 2. Storage 접속용 비밀번호 모달 (body 태그 맨 아래에 추가) -->
+    <div id="storagePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('storagePasswordModal')">&times;</span>
+            <h2>Storage 접속</h2>
+            <!-- 이 form이 1단계에서 만든 @PostMapping("/storage")로 요청을 보냄 -->
+            <form action="/storage" method="POST">
+                <div class="form-group">
+                    <label for="storagePasswordInput">비밀번호:</label>
+                    <input type="password" id="storagePasswordInput" name="password" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="button" onclick="closeModal('storagePasswordModal')">취소</button>
+                    <button type="submit">접속</button>
+                </div>
+            </form>
         </div>
     </div>
 

@@ -8,10 +8,20 @@
         <div class="nav-container">
             <ul class="nav-menu">
                 <li class="nav-item" th:each="navItem : ${navItems}">
-                    <a th:href="${navItem.barUrl}" 
-                       class="nav-link" 
+                    <a th:if="${navItem.barName != 'storage'}"
+                       th:href="${navItem.barUrl}"
+                       class="nav-link"
                        th:classappend="${activePage == navItem.barUrl} ? 'active' : ''"
                        th:text="${navItem.barName}">메뉴</a>
+
+                    <!-- 'Storage' 메뉴일 경우: 비밀번호 모달을 띄우는 링크로 동작 -->
+                    <a th:if="${navItem.barName == 'storage'}"
+                       href="#"
+                       onclick="event.preventDefault(); document.getElementById('storagePasswordModal').style.display='block';
+                       document.getElementById('storagePasswordInput').focus();"
+                       class="nav-link"
+                       th:classappend="${activePage == '/storage'} ? 'active' : ''"
+                       th:text="${navItem.barName}">Storage</a>
                 </li>
             </ul>
             <div class="hamburger">

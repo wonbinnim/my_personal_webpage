@@ -8,6 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -49,16 +52,22 @@ public class HomeController {
         return "portfolio_about";
     }
 
-    @GetMapping("/storage")
-    public String storage(Model model) {
-        try {
-            // navItems는 글로벌 컨트롤러 어드바이스에서 제공되거나
-            // 여기서 직접 추가해야 합니다
+    @PostMapping("/storage")
+    public String storage(@RequestParam("password") String password, RedirectAttributes redirectAttributes) {
+        String ps = profileService.getPassword();
+
+        if(ps.equals(password) && ps!=null) {
             return "storage";
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "storage";
+        }else{
+            System.out.print("응디");
+            redirectAttributes.addFlashAttribute("storage_error", "비밀번호가 올바르지 않습니다.");
+            return "redirect:/";
         }
     }
+
+    @GetMapping("/storage")
+        public String blockDirectStorageAccess() {
+            return "redirect:/";
+        }
 
 }
