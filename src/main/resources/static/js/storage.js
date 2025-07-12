@@ -533,13 +533,13 @@ function openFilePreview(fileId) {
 
     if (!modal || !modalFileName || !modalBody) return;
 
-    modalFileName.textContent = '파일 미리보기';
+    modalFileName.textContent = '파일';
     modalBody.innerHTML = `
         <div style="text-align: center; padding: 40px;">
             <i class="fas fa-file" style="font-size: 4rem; color: #ccc; margin-bottom: 20px;"></i>
-            <p>파일 미리보기 기능은 개발 중입니다.</p>
-            <p>파일 ID: ${fileId}</p>
-            <button class="btn btn-primary" onclick="downloadFile(${fileId})" style="margin-top: 20px;">
+            <p>응기잇</p>
+            <p>아직 구현 중...</p>
+            <button class="btn btn-primary" onclick="downloadFile(${fileId}, true)" style="margin-top: 20px;">
                 <i class="fas fa-download"></i> 다운로드
             </button>
         </div>
