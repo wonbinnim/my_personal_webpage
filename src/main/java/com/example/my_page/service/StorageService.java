@@ -25,7 +25,7 @@ public class StorageService {
     @Autowired
     private StorageRepository storageRepository;
 
-    @Value("${app.upload.path}")
+    @Value("${app.storage.path}")
     private String uploadPath;
 
 

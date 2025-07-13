@@ -28,15 +28,38 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
+  profiles:
+    active: local
 
 server:
   servlet:
     session:
       tracking-modes: cookie
 
-# 파일 업로드 관련 설정
+---
+
+# Profile for local development (Windows)
+spring:
+  config:
+    activate:
+      on-profile: local
+
 app:
   upload:
-    path: C:\uploads  # Windows 개발환경
+    path: C:\uploads
   storage:
     path: C:\storage
+
+---
+
+# Profile for Docker deployment
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+app:
+  upload:
+    path: /app/upload
+  storage:
+    path: /app/storage
