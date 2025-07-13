@@ -29,6 +29,11 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+server:
+  servlet:
+    session:
+      tracking-modes: cookie
+
 # 파일 업로드 관련 설정
 app:
   upload:

@@ -59,15 +59,9 @@ public class HomeController {
         if(ps.equals(password) && ps!=null) {
             return "storage";
         }else{
-            System.out.print("응디");
             redirectAttributes.addFlashAttribute("storage_error", "비밀번호가 올바르지 않습니다.");
             return "redirect:/";
         }
     }
-
-    @GetMapping("/storage")
-        public String blockDirectStorageAccess() {
-            return "redirect:/";
-        }
 
 }
