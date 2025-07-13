@@ -47,24 +47,33 @@ function goToAbout() {
 document.addEventListener('DOMContentLoaded', function() {
     // 네비게이션 초기화
     initNavigation();
-    
+
+    // Storage 비밀번호 오류 토스트 메시지 처리
+    const storageErrorDiv = document.getElementById('storageError');
+    if (storageErrorDiv) {
+        const errorMessage = storageErrorDiv.getAttribute('data-error');
+        if (errorMessage) {
+            showToast(errorMessage, 'error');
+        }
+    }
+
     // Contact 폼 초기화 (contact 페이지에만 있는 경우)
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
         contactForm.addEventListener('submit', handleContactForm);
     }
-    
+
     // 기존 포트폴리오 관련 코드는 해당 페이지에서만 실행
     const profileForm = document.getElementById('profileForm');
     if (profileForm) {
         // 프로필 정보를 DOM에서 읽어와서 저장
         loadProfileFromDOM();
-        
+
         // 폼 이벤트 리스너 등록
         profileForm.addEventListener('submit', saveProfile);
         document.getElementById('projectForm').addEventListener('submit', saveProject);
         document.getElementById('passwordForm').addEventListener('submit', authenticatePassword);
-        
+
         // 모달 외부 클릭 시 닫기
         window.addEventListener('click', function(event) {
             if (event.target.classList.contains('modal')) {

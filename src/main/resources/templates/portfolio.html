@@ -12,11 +12,8 @@
     <div th:replace="~{fragments/common :: navbar('/')}"></div>
 
     <div class="container">
-        <!-- 1. 비밀번호 오류 시 메시지를 표시할 부분 (container 최상단에 추가) -->
-        <div th:if="${storage_error}" class="toast toast-error show"
-            style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 1001;">
-            <p th:text="${storage_error}"></p>
-        </div>
+        <!-- 비밀번호 오류 메시지를 JavaScript로 처리하기 위한 데이터 전달 -->
+        <div id="storageError" th:if="${storage_error}" th:data-error="${storage_error}" style="display: none;"></div>
         <!-- 왼쪽 프로필 영역 (1/4) -->
         <div class="profile-section">
             <div class="profile-card">
